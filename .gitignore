@@ -1,0 +1,21 @@
+# ROS 2 / colcon
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Run outputs
+logs/
+hil_docking_logs/
+*.csv
+MUJOCO_LOG.TXT
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

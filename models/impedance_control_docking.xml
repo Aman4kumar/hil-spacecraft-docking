@@ -1,0 +1,80 @@
+<mujoco model="impedance_control_docking">
+  <compiler angle="radian" autolimits="true"/>
+  <option gravity="0 0 0" integrator="implicitfast" timestep="0.0005"/>
+  <default>
+    <geom solref="0.004 1" solimp="0.95 0.99 0.001" friction="0.1 0.005 0.0001"/>
+    <default class="arm"><joint type="hinge" axis="0 1 0" armature="0.01"/></default>
+  </default>
+  <visual><global offwidth="1280" offheight="720"/><quality shadowsize="0"/>
+    <headlight diffuse="0.7 0.7 0.7" ambient="0.4 0.4 0.4"/></visual>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.55 0.62 0.72" rgb2="0.20 0.24 0.30" width="512" height="512"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.28 0.30 0.34" rgb2="0.38 0.41 0.46" width="512" height="512"/>
+    <material name="gridmat" texture="grid" texrepeat="10 10" reflectance="0"/>
+  </asset>
+  <worldbody>
+    <light pos="2 2 4" dir="-0.4 -0.4 -1" diffuse="0.7 0.7 0.7" castshadow="false"/>
+    <geom name="ground_grid" type="plane" size="8 8 0.1" pos="0 0 -1.5" material="gridmat" contype="0" conaffinity="0"/>
+    <body name="chaser_base" pos="0 0 0">
+      <freejoint name="base_free"/>
+      <geom name="base_cyl" type="cylinder" size="0.06 0.025" pos="0 0 1.0" mass="10.0" rgba="0.9 0.1 0.1 1"/>
+      <geom name="base_cube" type="box" size="0.25 0.25 0.25" pos="-0.22 0 1.025" mass="15.0" rgba="0.3 0.3 0.3 1"/>
+      <body name="link1" pos="0 0 1.02" euler="0 -1.047 0">
+        <joint name="joint1" class="arm" range="-3.14 3.14" damping="0.02"/>
+        <geom name="l1" type="box" size="0.45 0.02 0.02" pos="0.45 0 0.02" mass="10.0" rgba="0.2 0.2 0.9 1"/>
+        <body name="link2" pos="0.90 0 0.02" euler="0 2.094 0">
+          <joint name="joint2" class="arm" range="-2.62 2.62" damping="0.02"/>
+          <geom name="l2" type="box" size="0.45 0.02 0.02" pos="0.45 0 0.02" mass="10.0" rgba="0.1 0.9 0.1 1"/>
+          <body name="link3" pos="0.90 0 0.02" euler="0 -1.047 0">
+            <joint name="joint3" class="arm" range="-2.62 2.62" damping="0.01"/>
+            <geom name="l3" type="box" size="0.38 0.0175 0.0175" pos="0.38 0 0.02" mass="6.0" rgba="0.9 0.9 0.9 1"/>
+            <geom name="ee_plate" type="box" size="0.01 0.05 0.05" pos="0.77 0 0.02" mass="3.2" rgba="0.8 0.8 0.8 1"/>
+            <geom name="ft_sensor_vis" type="cylinder" size="0.04 0.0127" pos="0.7927 0 0.02" euler="0 1.5708 0" mass="0.4" rgba="0.75 0.75 0.78 1" contype="0" conaffinity="0"/>
+            <site name="ft_sensor" pos="0.8054 0 0.02" size="0.01" rgba="1 0.8 0 1"/>
+            <geom name="probe_shaft" type="capsule" fromto="0.8054 0 0.02 0.9254 0 0.02" size="0.008" mass="0.2" rgba="0.85 0.85 0.9 1" contype="0" conaffinity="0"/>
+            <geom name="probe_tip" type="sphere" size="0.015" pos="0.9254 0 0.02" mass="0.2" rgba="0.9 0.2 0.2 1" contype="0" conaffinity="0"/>
+            <site name="probe_tip" pos="0.9254 0 0.02" size="0.004" rgba="0 1 0 1"/>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="target" pos="3 0 1">
+      <freejoint name="target_free"/>
+      <geom name="target_hull" type="sphere" size="0.1" mass="200.0" rgba="1.0 0.4 0.0 1"/>
+      <geom name="drogue_back" type="cylinder" size="0.0850 0.003" pos="-0.10900 0 0" euler="0 1.5708 0" mass="0" rgba="0.6 0.6 0.65 1" contype="0" conaffinity="0"/>
+      <geom name="drogue_socket" type="cylinder" size="0.0240 0.0150" pos="-0.12100 0 0" euler="0 1.5708 0" mass="0" rgba="0.3 0.3 0.35 0.35" contype="0" conaffinity="0"/>
+      <geom name="drogue_face" type="cylinder" size="0.0850 0.002" pos="-0.20300 0 0" euler="0 1.5708 0" mass="0" rgba="0.95 0.75 0.2 0.25" contype="0" conaffinity="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.04100 0.00000" quat="0.965219 0.000000 0.000000 -0.261441" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.03960 0.01061" quat="0.965219 0.000000 0.067666 -0.252533" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.03551 0.02050" quat="0.965219 0.000000 0.130721 -0.226415" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.02899 0.02899" quat="0.965219 0.000000 0.184867 -0.184867" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.02050 0.03551" quat="0.965219 0.000000 0.226415 -0.130721" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.01061 0.03960" quat="0.965219 0.000000 0.252533 -0.067666" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.00000 0.04100" quat="0.965219 0.000000 0.261441 -0.000000" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.01061 0.03960" quat="0.965219 -0.000000 0.252533 0.067666" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.02050 0.03551" quat="0.965219 -0.000000 0.226415 0.130721" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.02899 0.02899" quat="0.965219 -0.000000 0.184867 0.184867" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.03551 0.02050" quat="0.965219 -0.000000 0.130721 0.226415" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.03960 0.01061" quat="0.965219 -0.000000 0.067666 0.252533" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.04100 0.00000" quat="0.965219 -0.000000 0.000000 0.261441" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.03960 -0.01061" quat="0.965219 0.000000 -0.067666 0.252533" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.03551 -0.02050" quat="0.965219 0.000000 -0.130721 0.226415" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.02899 -0.02899" quat="0.965219 0.000000 -0.184867 0.184867" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.02050 -0.03551" quat="0.965219 0.000000 -0.226415 0.130721" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.01061 -0.03960" quat="0.965219 0.000000 -0.252533 0.067666" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 -0.00000 -0.04100" quat="0.965219 0.000000 -0.261441 0.000000" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.01061 -0.03960" quat="0.965219 0.000000 -0.252533 -0.067666" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.02050 -0.03551" quat="0.965219 0.000000 -0.226415 -0.130721" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.02899 -0.02899" quat="0.965219 0.000000 -0.184867 -0.184867" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.03551 -0.02050" quat="0.965219 0.000000 -0.130721 -0.226415" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="box" size="0.03765 0.00403 0.0015" pos="-0.16850 0.03960 -0.01061" quat="0.965219 0.000000 -0.067666 -0.252533" rgba="0.95 0.75 0.2 1" contype="0" conaffinity="0" mass="0"/>
+      <site name="drogue_mouth" pos="-0.20100 0 0" size="0.004" rgba="0 0 1 1"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="m1" joint="joint1" ctrlrange="-40.0 40.0"/>
+    <motor name="m2" joint="joint2" ctrlrange="-30.0 30.0"/>
+    <motor name="m3" joint="joint3" ctrlrange="-15.0 15.0"/>
+  </actuator>
+  <equality><weld name="dock_latch" body1="link3" body2="target" active="false" solref="0.005 1"/></equality>
+</mujoco>

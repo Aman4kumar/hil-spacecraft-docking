@@ -1,0 +1,10 @@
+# TareSensor.srv
+# Trigger a software tare (bias capture) on the F/T relay
+
+# Request
+int32 num_samples  # number of samples to average (0 = default 300)
+---
+# Response
+bool success
+string message
+float64[6] bias  # captured bias [Fx, Fy, Fz, Tx, Ty, Tz]

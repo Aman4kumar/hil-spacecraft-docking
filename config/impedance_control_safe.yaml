@@ -1,0 +1,51 @@
+# impedance_control_safe.py — parameters for the safe / real-time docking node (realistic 1,030 kg chaser).
+# Differences: realistic chaser thrusters (50 N / 40 Nm). Chaser mass 2,500 kg base, 2 m cube and joint limits
+# 250/150/100 Nm are the safe node's defaults (set base_cube_mass / base_size_m / tau_limits here to change them).
+# Every parameter of impedance_control.Params can be set here (floats need a decimal point).
+impedance_control:
+  ros__parameters:
+    # --- what to run ---
+    controller_mode: "impedance"    # impedance (wrist F/T feedback) | compliance | none
+    base_mode: "free"               # free (no thrusters) | hold (always on) | capture (realistic: hold ->
+                                    #   free drift just before contact -> re-enable after the latch)
+    drive_mode: "sim"               # sim (scripted approach) | sensor (real ATI pushes the target, HIL)
+    enable_viewer: true
+    duration: 0.0                   # 0 = run until you close the window (or Ctrl+C); >0 = seconds
+    # --- scenario ---
+    approach_velocity: 0.05         # m/s (set 0.0 for HIL: you push)
+    lateral_offset: 0.0             # m
+    misalignment_deg: 0.0
+    initial_gap: 0.30               # m (probe tip to drogue mouth at start)
+    # --- spacecraft ---
+    target_mass: 200.0
+    # --- contact (Hunt-Crossley) ---
+    contact_k: 200000.0             # N/m^n
+    contact_n: 1.0
+    restitution: 0.5
+    friction: 0.1
+    # --- capture latch ---
+    capture_max_speed: 0.15         # m/s mechanism limit at seating
+    capture_max_radial: 0.004       # m
+    latch_close_speed: 0.01         # m/s
+    # --- gain design (gains: auto) ---
+    gains: "auto"
+    design_max_velocity: 0.10       # m/s
+    design_stroke: 0.10             # m
+    design_zeta: 1.0
+    impedance_inertia: "natural"
+    # --- thrusters (base_mode: hold / capture) ---
+    freedrift_distance: 0.05        # m before the drogue mouth: thrusters off (capture mode)
+    rigidize_delay: 1.0             # s after latch before thrusters on again (capture mode)
+    thruster_force_max: 50.0       # N per axis (realistic chaser; original 20.0)
+    thruster_torque_max: 40.0      # Nm per axis (original 5.0)
+    # --- virtual wrist F/T (ATI Axia80 noise) ---
+    sensor_noise_force: 0.03
+    sensor_noise_torque: 0.0008
+    # --- HIL input ---
+    sensor_topic: "/hil/ft_tared"
+    sensor_force_scale: 1.0
+    sensor_deadband: 1.0             # N (idle drift reached ~1 N)
+    sensor_bias_tau: 3.0             # s, zero point follows drift while not pushing
+    sensor_bias_tau_active: 30.0     # s, slow following while pushing (stuck offsets fade out)
+    hil_reset_distance: 1.0          # m, auto reset if the target flies away
+    output_dir: "~/hil_docking_logs"
