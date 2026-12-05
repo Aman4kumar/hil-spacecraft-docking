@@ -10,10 +10,10 @@ impact. The target can follow a scripted approach, or be pushed by a **real 6-ax
 force/torque sensor** (hardware-in-the-loop).
 
 <p align="center">
-  <img src="docs/images/ur5_ati_setup.jpg" width="49%" alt="UR5 robot pressing the ATI Axia80 6-axis F/T sensor">
+  <img src="docs/images/ur5_ati_setup.jpg" width="49%" alt="UR5 robot and the ATI Axia80 6-axis F/T sensor">
   <img src="docs/images/simulation_scene.png" width="40%" alt="MuJoCo docking scene: chaser base, 3-link arm with probe, target with drogue">
 </p>
-<p align="center"><i>Left: the real set-up, a UR5 robot pressing an ATI Axia80 6-axis F/T sensor. Right: the simulated docking it drives.</i></p>
+<p align="center"><i>Left: the real set-up, where a push on the ATI Axia80 6-axis F/T sensor drives the simulated docking (right) live.</i></p>
 
 ---
 
@@ -38,17 +38,32 @@ force/torque sensor** (hardware-in-the-loop).
 - **Real-time visualisation.** The MuJoCo viewer runs in a separate process through shared memory,
   so the physics keeps a real-time factor of about 1.0.
 
-## Hardware set-up
+## Hardware set-up and sensor calibration
+
+Before any HIL run, the ATI Axia80-M20 was checked against known weights. The sensor was mounted on the **UR5 wrist**,
+and a light box on top held the weights (0.5 kg and 0.944 kg). The UR5 turned only its wrist, so that each axis in
+turn pointed along gravity. Each test followed the same steps: 30 min warm-up, zero with the box in place, add the
+weight, read the change, then remove it to check for drift.
 
 | | |
 |---|---|
-| <img src="docs/images/ur5_probe.jpg" width="100%" alt="UR5 with probe tool"> | <img src="docs/images/ati_sensor_setup.jpg" width="75%" alt="ATI Axia80 sensor mounted on the test bench"> |
-| **UR5 robot** with a probe tool, used for repeatable presses on the sensor | **ATI Axia80-M20** 6-axis F/T sensor (500 Hz over EtherNet/RDT) on the test bench |
+| <img src="docs/images/ati_on_ur5_wrist.jpg" width="100%" alt="ATI Axia80 mounted on the UR5 wrist"> | <img src="docs/images/calibration_weight_box.jpg" width="75%" alt="Weight box on the ATI sensor"> |
+| ATI Axia80-M20 on the **UR5 wrist** | Box on the sensor that holds the calibration weights |
 
-The UR5 presses on the sensor, and those presses are used to calibrate the contact model against real
-measurements. In HIL mode, a push on the real sensor (by the UR5 or by hand) drives the simulated target live.
+| Axis | Weight | Expected [N] | Measured [N] | Error |
+|---|---|---|---|---|
+| F<sub>x</sub> | 0.5 kg | 4.903 | 4.863 | −0.83 % |
+| F<sub>x</sub> | 0.944 kg | 9.257 | 9.193 | −0.69 % |
+| F<sub>y</sub> | 0.5 kg | 4.903 | 4.827 | −1.56 % |
+| F<sub>y</sub> | 0.944 kg | 9.257 | 9.158 | −1.07 % |
+| F<sub>z</sub> | 0.5 kg | 4.903 | 4.868 | −0.73 % |
+| F<sub>z</sub> | 0.944 kg | 9.257 | 9.084 | −1.87 % |
 
-<p align="center"><img src="docs/images/system_framework.png" width="900" alt="Real-to-sim and HIL framework"></p>
+**All six checks are within ±2 %**, so the factory calibration is kept. Without load the sensor also reads a bias of
+about −4.3 N in F<sub>z</sub>. `ft_relay_node` removes it with an automatic tare at start-up (re-tare via the
+`TareSensor` service), and it zeroes the force if the sensor stream stops for more than 100 ms.
+
+<p align="center"><img src="docs/images/sensor_calibration_x.png" width="720" alt="Sensitivity check of the X axis"></p>
 
 ## Architecture
 
