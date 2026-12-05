@@ -1,5 +1,10 @@
 # Hardware-in-the-Loop Spacecraft Docking — Impedance Control
 
+![Status](https://img.shields.io/badge/status-active%20development-brightgreen)
+![Thesis](https://img.shields.io/badge/M.Tech.%20thesis-ongoing-blue)
+![ROS 2](https://img.shields.io/badge/ROS%202-Humble-22314E)
+![MuJoCo](https://img.shields.io/badge/MuJoCo-3.x-orange)
+
 **M.Tech. thesis project (ISRO-sponsored), Robotics, IIT Jodhpur**
 *Spacecraft Docking Soft Impact Dynamics Modelling and Simulation Using Two Ground-Based Robotic Manipulators*
 
@@ -16,6 +21,15 @@ force/torque sensor** (hardware-in-the-loop).
 <p align="center"><i>Left: the real set-up, where a push on the ATI Axia80 6-axis F/T sensor drives the simulated docking (right) live.</i></p>
 
 ---
+
+## Project status
+
+This is an **ongoing** M.Tech. thesis project, and the repository is updated as the work progresses.
+
+- [x] Free-floating docking simulation with the end-effector impedance controller
+- [x] ATI Axia80 F/T sensor calibration on the UR5 wrist
+- [x] Hardware-in-the-loop with the real sensor, and the sensor-latency fix (21 ms → 1.4 ms)
+- [ ] 🔄 **Real-to-sim for the F/T sensor** (in progress): calibrate the contact model against UR5–sensor experiments and use it as a virtual F/T sensor
 
 ## Highlights
 
