@@ -10,8 +10,10 @@ impact. The target can follow a scripted approach, or be pushed by a **real 6-ax
 force/torque sensor** (hardware-in-the-loop).
 
 <p align="center">
-  <img src="docs/images/simulation_scene.png" width="520" alt="MuJoCo docking scene: chaser base, 3-link arm with probe, target with drogue">
+  <img src="docs/images/ur5_ati_setup.jpg" width="49%" alt="UR5 robot pressing the ATI Axia80 6-axis F/T sensor">
+  <img src="docs/images/simulation_scene.png" width="40%" alt="MuJoCo docking scene: chaser base, 3-link arm with probe, target with drogue">
 </p>
+<p align="center"><i>Left: the real set-up, a UR5 robot pressing an ATI Axia80 6-axis F/T sensor. Right: the simulated docking it drives.</i></p>
 
 ---
 
@@ -36,6 +38,18 @@ force/torque sensor** (hardware-in-the-loop).
 - **Real-time visualisation.** The MuJoCo viewer runs in a separate process through shared memory,
   so the physics keeps a real-time factor of about 1.0.
 
+## Hardware set-up
+
+| | |
+|---|---|
+| <img src="docs/images/ur5_probe.jpg" width="100%" alt="UR5 with probe tool"> | <img src="docs/images/ati_sensor_setup.jpg" width="75%" alt="ATI Axia80 sensor mounted on the test bench"> |
+| **UR5 robot** with a probe tool, used for repeatable presses on the sensor | **ATI Axia80-M20** 6-axis F/T sensor (500 Hz over EtherNet/RDT) on the test bench |
+
+The UR5 presses on the sensor, and those presses are used to calibrate the contact model against real
+measurements. In HIL mode, a push on the real sensor (by the UR5 or by hand) drives the simulated target live.
+
+<p align="center"><img src="docs/images/system_framework.png" width="900" alt="Real-to-sim and HIL framework"></p>
+
 ## Architecture
 
 ```mermaid
@@ -59,6 +73,8 @@ flowchart LR
 
 ## Results
 
+### Simulation
+
 The reference scenario is a **1,030 kg target approaching at 0.08 m/s** with impedance control,
 the base in capture mode, and the 1,030 kg chaser. It runs headless from this repository:
 
@@ -78,6 +94,22 @@ the base in capture mode, and the 1,030 kg chaser. It runs headless from this re
 <p align="center">
   <img src="docs/images/wrist_ft_at_capture.png" width="560" alt="Wrist F/T, probe depth, speed and deflection around seating">
 </p>
+
+### Hardware-in-the-loop with the real sensor
+
+A run with the real ATI Axia80 sensor. A push on the sensor accelerates a 200 kg target, and the impedance
+controller captures it at the 30 s mark. The end-effector gives way by about 22 mm and returns, with peak joint
+torque under 15 Nm.
+
+<p align="center"><img src="docs/images/real_sensor_hil_200kg.png" width="900" alt="Real-sensor HIL run, 200 kg target"></p>
+
+### Sensor latency
+
+The docking node originally handled only about 1 in 10 sensor messages, and each force was about 21 ms old by the time it was used.
+Draining the ROS 2 queue every control step cut the **force age from 21 ms to 1.4 ms**, and the node now uses **99 % of
+the 500 Hz stream**.
+
+<p align="center"><img src="docs/images/latency_before_after.png" width="900" alt="Sensor latency before and after"></p>
 
 ## System model
 
@@ -187,7 +219,7 @@ parameter to change the location.
 
 ## Tech stack
 
-ROS 2 Humble · MuJoCo · Python (NumPy, SciPy, Matplotlib) · ATI Axia80 F/T sensor · SolidWorks (mechanism design)
+ROS 2 Humble · MuJoCo · Python (NumPy, SciPy, Matplotlib) · UR5 robot · ATI Axia80 F/T sensor · SolidWorks (mechanism design)
 
 ## Author
 
